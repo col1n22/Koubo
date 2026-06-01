@@ -196,6 +196,9 @@ PROTECTED_PHRASES = sorted({
     "糖尿病中医医生",
     "中医医生胡天宝",
     "中医医生",
+    "中醫醫生",
+    "中医药",
+    "中醫藥",
     "胡天宝",
     "特聘来到北京",
     "特聘进京的",
@@ -206,7 +209,18 @@ PROTECTED_PHRASES = sorted({
     "受损胰岛功能",
     "受损胰岛",
     "自身胰岛功能",
+    "胰岛还有没有功能",
+    "胰岛有没有功能",
+    "还有没有功能",
+    "有没有功能",
+    "看看胰岛还有没有功能",
+    "看胰岛还有没有功能",
+    "看看胰岛有没有功能",
+    "看胰岛有没有功能",
+    "胰岛还有没有劲",
+    "看看胰岛还有没有劲",
     "还有没有劲",
+    "还能不能接上",
     "餐后一小时",
     "两小时血糖",
     "血糖怎么波动",
@@ -214,6 +228,62 @@ PROTECTED_PHRASES = sorted({
     "重新干活",
     "主食",
 }, key=len, reverse=True)
+
+for _term in (
+    *ISLET_PIP_TERMS,
+    *ISLET_FUNCTION_TERMS,
+    *BACKING_EVENT_TERMS.get("xinhuo", ()),
+    *BACKING_EVENT_TERMS.get("patent", ()),
+):
+    if len(_term) >= 3 and _term not in PROTECTED_PHRASES:
+        PROTECTED_PHRASES.append(_term)
+
+for _term in KEY_EFFECT_SCORE_TERMS:
+    if len(_term) >= 3 and _term not in PROTECTED_PHRASES:
+        PROTECTED_PHRASES.append(_term)
+
+PROTECTED_PHRASES = sorted(set(PROTECTED_PHRASES), key=len, reverse=True)
+
+BAD_LINE_ENDINGS = (
+    "有没有",
+    "还有没有",
+    "能不能",
+    "是不是",
+    "不代表",
+    "不一定",
+    "看看",
+    "回头看",
+    "胰岛",
+    "胰岛素",
+    "受损",
+    "自身",
+    "中医",
+    "中醫",
+    "发明",
+    "薪火",
+    "北京",
+    "特聘",
+)
+BAD_LINE_STARTS = (
+    "功能",
+    "抵抗",
+    "医生",
+    "醫生",
+    "药",
+    "藥",
+    "针",
+    "劲",
+    "接上",
+    "干活",
+    "结果",
+    "原因",
+    "问题",
+    "专利",
+    "传承",
+    "三加三",
+    "3+3",
+    "3加3",
+)
 
 ALIGN_EQUIV_GROUPS = [
     "医醫",
@@ -639,6 +709,113 @@ def chunk_by_caption_width(text):
         chunks[-1] = "".join(last_tokens).strip("，,；;：: ")
         chunks = [chunk for chunk in chunks if chunk]
     return chunks
+
+
+def split_breaks_protected_phrase(left, right):
+    left_clean = clean_for_len(left)
+    joined = left_clean + clean_for_len(right)
+    boundary = len(left_clean)
+    if boundary <= 0:
+        return False
+    for phrase in PROTECTED_PHRASES:
+        phrase_clean = clean_for_len(phrase)
+        if len(phrase_clean) < 3:
+            continue
+        start = joined.find(phrase_clean)
+        while start >= 0:
+            end = start + len(phrase_clean)
+            if start < boundary < end:
+                return True
+            start = joined.find(phrase_clean, start + 1)
+    return False
+
+
+def caption_break_penalty(left, right):
+    left_clean = clean_for_len(left)
+    right_clean = clean_for_len(right)
+    if not left_clean or not right_clean:
+        return 100000
+    penalty = abs(len(left_clean) - len(right_clean)) * 2
+    if not caption_fits(left) or not caption_fits(right):
+        penalty += 100000
+    if split_breaks_protected_phrase(left, right):
+        penalty += 10000
+    if any(left_clean.endswith(term) for term in BAD_LINE_ENDINGS):
+        penalty += 700
+    if any(right_clean.startswith(term) for term in BAD_LINE_STARTS):
+        penalty += 700
+    if len(left_clean) <= 3 or len(right_clean) <= 3:
+        penalty += 120
+    if re.search(r"[，,；;：:]$", left.strip()):
+        penalty -= 40
+    return penalty
+
+
+def split_by_readability(text):
+    tokens = protected_tokens(text.strip())
+    candidates = []
+    for index in range(1, len(tokens)):
+        left = "".join(tokens[:index]).strip("，,；;：: ")
+        right = "".join(tokens[index:]).strip("，,；;：: ")
+        if not left or not right:
+            continue
+        penalty = caption_break_penalty(left, right)
+        if penalty >= 100000:
+            continue
+        candidates.append((penalty, left, right))
+    if not candidates:
+        return None
+    _, left, right = min(candidates, key=lambda item: item[0])
+    return [left, right]
+
+
+def smooth_caption_lines(raw_lines):
+    lines = [line for line in raw_lines if clean_for_len(line)]
+    if len(lines) != 2:
+        return lines
+    if caption_break_penalty(lines[0], lines[1]) < 600:
+        return lines
+    improved = split_by_readability("".join(lines))
+    return improved or lines
+
+
+def caption_group_lines(group):
+    texts = [unit["text"] for unit in group if clean_for_len(unit["text"])]
+    if len(texts) <= 2:
+        return smooth_caption_lines(texts)
+
+    candidates = []
+    for split in range(1, len(texts)):
+        left = "".join(texts[:split]).strip("，,；;：: ")
+        right = "".join(texts[split:]).strip("，,；;：: ")
+        penalty = caption_break_penalty(left, right)
+        if penalty < 100000:
+            candidates.append((penalty, left, right))
+    if not candidates:
+        return []
+    _, left, right = min(candidates, key=lambda item: item[0])
+    return [left, right]
+
+
+def should_absorb_next_caption_unit(group, next_unit):
+    if len(group) != 2:
+        return False
+    if caption_break_penalty(group[-1]["text"], next_unit["text"]) < 600:
+        return False
+    return bool(caption_group_lines([*group, next_unit]))
+
+
+def build_caption_pages(units):
+    pages = []
+    index = 0
+    while index < len(units):
+        group = units[index:index + 2]
+        index += len(group)
+        if index < len(units) and should_absorb_next_caption_unit(group, units[index]):
+            group = [*group, units[index]]
+            index += 1
+        pages.append(group)
+    return pages
 
 
 def split_long_unit(text):
@@ -1580,7 +1757,7 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
     def add_caption_group(group):
         if not group:
             return
-        text_lines = [display_line(unit["text"]) for unit in group]
+        text_lines = [display_line(line) for line in caption_group_lines(group)]
         text_lines = [line for line in text_lines if line]
         if not text_lines:
             return
@@ -1591,8 +1768,8 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
         add_srt_block(start, end, text_lines)
 
     def flush_normal(buffer):
-        for i in range(0, len(buffer), 2):
-            add_caption_group(buffer[i:i + 2])
+        for page in build_caption_pages(buffer):
+            add_caption_group(page)
         buffer.clear()
 
     caption_units = [unit for unit in timed_units if unit["source"] != "title" and unit["visible"]]

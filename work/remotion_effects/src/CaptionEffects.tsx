@@ -1835,19 +1835,127 @@ const LayeredText: React.FC<{
   );
 };
 
+const NO_SPLIT_PHRASES = [
+  '胰岛素抵抗',
+  '自身胰岛功能',
+  '胰岛功能',
+  '受损胰岛功能',
+  '受损的胰岛功能',
+  '看看胰岛还有没有功能',
+  '看胰岛还有没有功能',
+  '看看胰岛有没有功能',
+  '看胰岛有没有功能',
+  '胰岛还有没有功能',
+  '胰岛有没有功能',
+  '还有没有功能',
+  '有没有功能',
+  '胰岛还有没有劲',
+  '看看胰岛还有没有劲',
+  '还有没有劲',
+  '还能不能接上',
+  '糖尿病中医医生胡天宝',
+  '中医医生胡天宝',
+];
+
+const BAD_LINE_ENDINGS = [
+  '有没有',
+  '还有没有',
+  '能不能',
+  '是不是',
+  '看看',
+  '回头看',
+  '胰岛',
+  '胰岛素',
+  '受损',
+  '自身',
+  '中医',
+  '中醫',
+  '发明',
+  '薪火',
+  '北京',
+  '特聘',
+];
+
+const BAD_LINE_STARTS = [
+  '功能',
+  '抵抗',
+  '医生',
+  '醫生',
+  '药',
+  '藥',
+  '针',
+  '劲',
+  '接上',
+  '干活',
+  '结果',
+  '原因',
+  '问题',
+  '专利',
+  '传承',
+  '三加三',
+  '3+3',
+  '3加3',
+];
+
+const safeCenterSplit = (text: string) => {
+  if (text.length <= 8) {
+    return [text];
+  }
+  const ranges: Array<{start: number; end: number}> = [];
+  for (const phrase of NO_SPLIT_PHRASES) {
+    let pos = text.indexOf(phrase);
+    while (pos >= 0) {
+      ranges.push({start: pos, end: pos + phrase.length});
+      pos = text.indexOf(phrase, pos + 1);
+    }
+  }
+  const insideProtected = (index: number) =>
+    ranges.some((range) => index > range.start && index < range.end);
+  const middle = Math.ceil(text.length / 2);
+  const candidates: Array<{score: number; index: number}> = [];
+  for (let index = 2; index < text.length - 1; index++) {
+    if (insideProtected(index)) {
+      continue;
+    }
+    const left = text.slice(0, index).trim();
+    const right = text.slice(index).trim();
+    if (!left || !right) {
+      continue;
+    }
+    let score = Math.abs(index - middle) * 2 + Math.abs(left.length - right.length);
+    if (BAD_LINE_ENDINGS.some((term) => left.endsWith(term))) {
+      score += 80;
+    }
+    if (BAD_LINE_STARTS.some((term) => right.startsWith(term))) {
+      score += 80;
+    }
+    if (left.length <= 3 || right.length <= 3) {
+      score += 40;
+    }
+    candidates.push({score, index});
+  }
+  if (candidates.length === 0) {
+    return [text];
+  }
+  const split = candidates.sort((a, b) => a.score - b.score)[0].index;
+  return [text.slice(0, split).trim(), text.slice(split).trim()].filter(Boolean);
+};
+
 const damageLines = (text: string) => {
   const chars = Array.from(text);
   if (text.includes('胰岛功能')) {
     const index = text.indexOf('胰岛功能');
     const first = text.slice(0, index).trim();
     const second = text.slice(index).trim();
-    return [first || '受损的', second].filter(Boolean);
+    if (first && first.length <= 8) {
+      return [first, second].filter(Boolean);
+    }
+    return safeCenterSplit(text);
   }
   if (chars.length <= 8) {
     return [text];
   }
-  const split = Math.ceil(chars.length / 2);
-  return [chars.slice(0, split).join(''), chars.slice(split).join('')];
+  return safeCenterSplit(text);
 };
 
 const DamageText: React.FC<{text: string; progress: number}> = ({text, progress}) => {
