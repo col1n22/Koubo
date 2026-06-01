@@ -1,0 +1,33 @@
+.DS_Store
+
+# Secrets and local API credentials
+.env
+*.env
+work/chanjing.env
+**/*secret*
+**/*credential*
+
+# Generated media and render outputs
+outputs/**
+!outputs/
+!outputs/hu_teacher_style_lock.md
+work/generated/
+work/*_state.json
+work/fullflow_medicine_boxes_state.json
+work/single_hu_teacher_runs.json
+
+# Python caches
+__pycache__/
+*.py[cod]
+work/.pycache/
+
+# Node / Remotion caches
+node_modules/
+work/remotion_effects/node_modules/
+work/remotion_effects/.npm-cache/
+work/remotion_effects/out/
+work/remotion_effects/dist/
+
+# Local media libraries copied or referenced outside the repo
+work/template_assets/bgm/
+work/template_assets/fonts/
