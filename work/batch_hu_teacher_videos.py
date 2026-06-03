@@ -42,12 +42,27 @@ DEFAULT_BATCH_NAME = "batch_20260601"
 OUTPUT_DIR = ROOT / "outputs" / DEFAULT_BATCH_NAME
 STATE_PATH = ROOT / "work" / f"{DEFAULT_BATCH_NAME}_state.json"
 
+CHANJING_MODEL = 0
+CHANJING_RESOLUTION_RATE = 0
 DISCLAIMER = "所有内容来自官方信息公示\\N仅做咨询分享无不良引导\\N如有不适请及时就医"
 DISPLAY_REPLACEMENTS = str.maketrans({"医": "醫", "药": "藥", "病": "疒"})
 DISCLAIMER_POS_Y = 1810
 SAFE_TEXT_WIDTH = 980
-CAPTION_FONT_SIZE = 88
+CAPTION_FONT_SIZE = 96
 TITLE_MIN_FONT_SIZE = 72
+TITLE_TOP_Y = 1060
+TITLE_CORE_Y = 1225
+TITLE_BOTTOM_Y = 1390
+TITLE_CORE_BG_MARGIN_X = 34
+TITLE_CORE_BG_PAD_X = 0
+TITLE_CORE_BG_MIN_WIDTH = 0
+TITLE_CORE_BG_MAX_WIDTH_RATIO = 0.86
+TITLE_CORE_BG_HEIGHT_RATIO = 0.86
+TITLE_CORE_BG_VISUAL_WIDTH_RATIOS = (
+    (5, 0.72),
+    (7, 0.78),
+    (99, 0.84),
+)
 KEY_EFFECT_ENABLED = True
 USE_REMOTION_EFFECT_LAYER = True
 KEY_EFFECT_MIN_COUNT = 3
@@ -75,9 +90,15 @@ PIP_AUDIO_MUTED = True
 BACKING_IMAGE_EXTS = {".jpg", ".jpeg", ".png", ".webp"}
 BACKING_EVENT_TERMS = {
     "xinhuo": (
+        "薪火传承3+3工程",
+        "薪火传承3加3工程",
+        "薪火传承三加三工程",
         "薪火传承3+3",
         "薪火传承3加3",
         "薪火传承三加三",
+        "3+3工程",
+        "3加3工程",
+        "三加三工程",
         "薪火3+3",
         "薪火3加3",
         "薪火三加三",
@@ -191,6 +212,7 @@ KEY_EFFECT_SCORE_TERMS = {
 
 PROTECTED_PHRASES = sorted({
     "北京中医管理局",
+    "被北京中医管理局",
     "北京名老中医",
     "糖尿病中医医生胡天宝",
     "糖尿病中医医生",
@@ -199,6 +221,12 @@ PROTECTED_PHRASES = sorted({
     "中醫醫生",
     "中医药",
     "中醫藥",
+    "专攻糖尿病这个领域",
+    "专攻糖尿病",
+    "专攻",
+    "3+3工程",
+    "3加3工程",
+    "三加三工程",
     "胡天宝",
     "特聘来到北京",
     "特聘进京的",
@@ -207,17 +235,31 @@ PROTECTED_PHRASES = sorted({
     "胰岛功能",
     "受损的胰岛功能",
     "受损胰岛功能",
+    "受损胰岛和胰岛素抵抗",
     "受损胰岛",
     "自身胰岛功能",
     "胰岛还有没有功能",
     "胰岛有没有功能",
     "还有没有功能",
+    "还能不能重新干活",
+    "会不会自己干活",
+    "还会不会自己干活",
+    "自己干活",
+    "是不是一直没接上",
+    "一直没接上",
+    "如果一直没恢复",
+    "胰岛有没有劲",
+    "看胰岛有没有劲",
+    "有没有劲接住",
+    "还有没有恢复机会",
+    "没有恢复机会",
     "有没有功能",
     "看看胰岛还有没有功能",
     "看胰岛还有没有功能",
     "看看胰岛有没有功能",
     "看胰岛有没有功能",
     "胰岛还有没有劲",
+    "自己的胰岛",
     "看看胰岛还有没有劲",
     "还有没有劲",
     "还能不能接上",
@@ -225,9 +267,125 @@ PROTECTED_PHRASES = sorted({
     "两小时血糖",
     "血糖怎么波动",
     "一线三十多年",
+    "基层老中医传承工作室",
+    "基层老中醫传承工作室",
+    "老中医传承工作室",
+    "老中醫传承工作室",
+    "相关方向获批专利",
+    "方向获批专利",
+    "获批专利",
+    "二二年我们科研出的",
+    "我们科研出的",
+    "科研出的",
+    "这样的糖友",
+    "不少这样的糖友",
+    "见过不少",
+    "见过",
+    "身体自己调糖的劲",
+    "身体自己调糖",
+    "调糖的劲",
+    "前几年",
+    "只盯糖化",
+    "不是一天两天",
+    "一天两天",
+    "自己一看",
+    "最怕自己一看",
+    "糖化好一点",
+    "该出劲",
+    "该出劲的时候",
+    "出劲的时候",
+    "时候",
+    "跟不上",
     "重新干活",
     "主食",
 }, key=len, reverse=True)
+
+ATOMIC_LINE_PHRASES = {
+    "不管",
+    "不是",
+    "不要",
+    "不能",
+    "不会",
+    "不敢",
+    "不够",
+    "不稳",
+    "不高",
+    "不忌口",
+    "如果",
+    "没管",
+    "没有",
+    "没底",
+    "没劲",
+    "别只",
+    "先别",
+    "也别",
+    "千万别",
+    "自己",
+    "乱改",
+    "乱减",
+    "乱加",
+    "乱停",
+    "停药",
+    "加药",
+    "减药",
+    "换药",
+    "吃药",
+    "药方",
+    "打针",
+    "减针",
+    "多打",
+    "少打",
+    "三加三",
+    "3加3",
+    "3+3",
+    "血糖",
+    "糖化",
+    "胰岛",
+    "空腹",
+    "饭前",
+    "饭后",
+    "糖友",
+    "二糖",
+    "二型",
+    "老糖友",
+    "刚发现",
+    "前几年",
+    "一天两天",
+    "自己一看",
+    "一看",
+    "时候",
+    "先看看",
+    "你要先看看",
+    "看看",
+    "看看胰岛",
+    "先看看胰岛",
+    "很多人",
+    "很多糖友",
+    "有些糖友",
+    "这样的糖友",
+    "越来越",
+    "一直",
+    "更明显",
+    "真该",
+    "该出劲",
+    "听一下",
+    "名老中医",
+    "名老中醫",
+    "特聘名中医",
+    "特聘名中醫",
+}
+
+LINE_PROTECTED_SKIP = {
+    "薪火传承3+3工程",
+    "薪火传承3加3工程",
+    "薪火传承三加三工程",
+    "薪火传承3+3",
+    "薪火传承3加3",
+    "薪火传承三加三",
+    "薪火3+3",
+    "薪火3加3",
+    "薪火三加三",
+}
 
 for _term in (
     *ISLET_PIP_TERMS,
@@ -235,7 +393,13 @@ for _term in (
     *BACKING_EVENT_TERMS.get("xinhuo", ()),
     *BACKING_EVENT_TERMS.get("patent", ()),
 ):
+    if _term in LINE_PROTECTED_SKIP:
+        continue
     if len(_term) >= 3 and _term not in PROTECTED_PHRASES:
+        PROTECTED_PHRASES.append(_term)
+
+for _term in ATOMIC_LINE_PHRASES:
+    if _term not in PROTECTED_PHRASES:
         PROTECTED_PHRASES.append(_term)
 
 for _term in KEY_EFFECT_SCORE_TERMS:
@@ -245,6 +409,20 @@ for _term in KEY_EFFECT_SCORE_TERMS:
 PROTECTED_PHRASES = sorted(set(PROTECTED_PHRASES), key=len, reverse=True)
 
 BAD_LINE_ENDINGS = (
+    "不",
+    "没",
+    "别",
+    "先",
+    "也",
+    "还",
+    "都",
+    "再",
+    "又",
+    "越",
+    "被",
+    "让",
+    "把",
+    "只",
     "有没有",
     "还有没有",
     "能不能",
@@ -252,26 +430,20 @@ BAD_LINE_ENDINGS = (
     "不代表",
     "不一定",
     "看看",
-    "回头看",
-    "胰岛",
-    "胰岛素",
-    "受损",
-    "自身",
-    "中医",
-    "中醫",
     "发明",
-    "薪火",
-    "北京",
-    "特聘",
+    "专",
+    "如",
+    "前",
+    "一",
+    "该",
+    "时",
 )
 BAD_LINE_STARTS = (
+    "管",
     "功能",
     "抵抗",
     "医生",
     "醫生",
-    "药",
-    "藥",
-    "针",
     "劲",
     "接上",
     "干活",
@@ -280,9 +452,17 @@ BAD_LINE_STARTS = (
     "问题",
     "专利",
     "传承",
-    "三加三",
-    "3+3",
-    "3加3",
+    "攻",
+    "工程",
+    "建设",
+    "果",
+    "几年",
+    "天两天",
+    "看糖化",
+    "的时候",
+    "时候",
+    "候",
+    "该",
 )
 
 ALIGN_EQUIV_GROUPS = [
@@ -334,10 +514,11 @@ NOISE = "-35dB"
 MIN_SILENCE = "0.18"
 MIDDLE_KEEP = 0.08
 EDGE_KEEP = 0.04
-BGM_VOLUME = 0.18
+MAIN_AUDIO_VOLUME = 1.20
+BGM_VOLUME = 0.22
 BGM_FADE_IN = 0.80
 BGM_FADE_OUT = 1.20
-KEYWORD_SFX_VOLUME = 0.72
+KEYWORD_SFX_VOLUME = 0.85
 KEYWORD_SFX_MAX_SECONDS = 1.40
 KEYWORD_SFX_EXTS = {".mp3", ".wav", ".m4a", ".aac", ".flac", ".ogg"}
 
@@ -451,7 +632,8 @@ def create_video(token, asset, text):
         "bg_color": "#EDEDED",
         "screen_width": 1080,
         "screen_height": 1920,
-        "resolution_rate": 0,
+        "model": CHANJING_MODEL,
+        "resolution_rate": CHANJING_RESOLUTION_RATE,
     }
     res = api_request("POST", "/open/v1/create_video", token, body=payload)
     if res.get("code") != 0:
@@ -599,6 +781,7 @@ def split_sentences(text):
 
 def split_caption_clauses(text):
     text = re.sub(r"\s+", "", text.strip())
+    text = text.translate(str.maketrans({"“": "", "”": "", '"': "", "'": ""}))
     clauses = [strip_end_punct(part) for part in CLAUSE_RE.findall(text)]
     units = []
     for clause in clauses:
@@ -719,7 +902,7 @@ def split_breaks_protected_phrase(left, right):
         return False
     for phrase in PROTECTED_PHRASES:
         phrase_clean = clean_for_len(phrase)
-        if len(phrase_clean) < 3:
+        if len(phrase_clean) < 2:
             continue
         start = joined.find(phrase_clean)
         while start >= 0:
@@ -739,11 +922,11 @@ def caption_break_penalty(left, right):
     if not caption_fits(left) or not caption_fits(right):
         penalty += 100000
     if split_breaks_protected_phrase(left, right):
-        penalty += 10000
+        penalty += 50000
     if any(left_clean.endswith(term) for term in BAD_LINE_ENDINGS):
-        penalty += 700
+        penalty += 2500
     if any(right_clean.startswith(term) for term in BAD_LINE_STARTS):
-        penalty += 700
+        penalty += 1800
     if len(left_clean) <= 3 or len(right_clean) <= 3:
         penalty += 120
     if re.search(r"[，,；;：:]$", left.strip()):
@@ -782,6 +965,8 @@ def smooth_caption_lines(raw_lines):
 def caption_group_lines(group):
     texts = [unit["text"] for unit in group if clean_for_len(unit["text"])]
     if len(texts) <= 2:
+        if all(caption_fits(text) for text in texts):
+            return texts
         return smooth_caption_lines(texts)
 
     candidates = []
@@ -800,9 +985,30 @@ def caption_group_lines(group):
 def should_absorb_next_caption_unit(group, next_unit):
     if len(group) != 2:
         return False
+    sentence_indexes = {unit.get("sentence_index") for unit in group}
+    if len(sentence_indexes) != 1 or next_unit.get("sentence_index") not in sentence_indexes:
+        return False
     if caption_break_penalty(group[-1]["text"], next_unit["text"]) < 600:
         return False
     return bool(caption_group_lines([*group, next_unit]))
+
+
+def should_keep_caption_units_together(left_unit, right_unit):
+    if left_unit.get("sentence_index") != right_unit.get("sentence_index"):
+        return False
+    left = left_unit["text"]
+    right = right_unit["text"]
+    left_clean = clean_for_len(left)
+    right_clean = clean_for_len(right)
+    if left_clean.endswith("胡天宝") and right_clean.startswith(("基层老中医", "基层老中醫")):
+        return True
+    if split_breaks_protected_phrase(left, right):
+        return True
+    if left_clean and any(left_clean.endswith(term) for term in BAD_LINE_ENDINGS):
+        return True
+    if right_clean and any(right_clean.startswith(term) for term in BAD_LINE_STARTS):
+        return True
+    return False
 
 
 def build_caption_pages(units):
@@ -811,11 +1017,94 @@ def build_caption_pages(units):
     while index < len(units):
         group = units[index:index + 2]
         index += len(group)
+        if (
+            len(group) == 2
+            and index < len(units)
+            and should_keep_caption_units_together(group[-1], units[index])
+            and caption_group_lines([group[-1], units[index]])
+        ):
+            pages.append([group[0]])
+            index -= 1
+            continue
         if index < len(units) and should_absorb_next_caption_unit(group, units[index]):
             group = [*group, units[index]]
             index += 1
         pages.append(group)
     return pages
+
+
+def caption_line_issues(lines):
+    issues = []
+    visible = [line for line in lines if clean_for_len(line)]
+    if len(visible) > 2:
+        issues.append("超过两行")
+    for line in visible:
+        if not caption_fits(line):
+            issues.append(f"单行超宽: {display_line(line)}")
+    for left, right in zip(visible, visible[1:]):
+        left_clean = clean_for_len(left)
+        right_clean = clean_for_len(right)
+        if split_breaks_protected_phrase(left, right):
+            issues.append(f"拆开固定词: {display_line(left)} / {display_line(right)}")
+        if left_clean and any(left_clean.endswith(term) for term in BAD_LINE_ENDINGS):
+            issues.append(f"左行结尾不完整: {display_line(left)} / {display_line(right)}")
+        if right_clean and any(right_clean.startswith(term) for term in BAD_LINE_STARTS):
+            issues.append(f"右行开头不完整: {display_line(left)} / {display_line(right)}")
+    return issues
+
+
+def caption_page_boundary_issues(left, right):
+    issues = []
+    if split_breaks_protected_phrase(left, right):
+        issues.append(f"跨页拆开固定词: {display_line(left)} / {display_line(right)}")
+    return issues
+
+
+def audit_caption_breaks(items, only=None):
+    only = set(only or [])
+    failures = []
+    for item in items:
+        if only and item["slug"] not in only:
+            continue
+        hook, units = build_spoken_units(item["text"])
+        _ = hook
+        caption_units = [unit for unit in units if unit["source"] != "title" and unit["visible"]]
+        print(f"\n## {item['slug']}")
+        previous_last_line = None
+        for page_index, group in enumerate(build_caption_pages(caption_units), start=1):
+            lines = caption_group_lines(group)
+            shown = " | ".join(display_line(line) for line in lines)
+            issues = caption_line_issues(lines)
+            visible_lines = [line for line in lines if clean_for_len(line)]
+            if previous_last_line and visible_lines:
+                issues.extend(caption_page_boundary_issues(previous_last_line, visible_lines[0]))
+            marker = " !! " if issues else "    "
+            print(f"{page_index:02d}{marker}{shown}")
+            for issue in issues:
+                failures.append((item["slug"], page_index, issue))
+                print(f"      - {issue}")
+            if visible_lines:
+                previous_last_line = visible_lines[-1]
+    if failures:
+        print("\ncaption audit failed:")
+        for slug, page_index, issue in failures:
+            print(f"- {slug} page {page_index}: {issue}")
+        return False
+    print("\ncaption audit passed")
+    return True
+
+
+def incomplete_key_effect_text(text):
+    clean = clean_for_len(text)
+    if not clean:
+        return True
+    if clean.endswith(BAD_LINE_ENDINGS):
+        return True
+    if clean.endswith(("是", "的", "该", "不能", "不让", "不是让你自己", "受损胰岛还能不能")):
+        return True
+    if clean.startswith(BAD_LINE_STARTS):
+        return True
+    return False
 
 
 def split_long_unit(text):
@@ -829,7 +1118,7 @@ def split_long_unit(text):
             if cur:
                 units.append(cur)
                 cur = ""
-            units.extend(chunk_by_caption_width(part))
+            units.extend(split_by_readability(part) or chunk_by_caption_width(part))
             continue
         if cur and not caption_fits(cur + part):
             units.append(cur)
@@ -849,7 +1138,7 @@ def key_effect_score(unit, index, total, allow_fallback=False):
         return -1
     if text.startswith(("大家好", "我是", "不管")):
         return -1
-    if text.endswith(("是", "的", "胰岛", "胰岛素", "还能不能", "该")):
+    if incomplete_key_effect_text(text):
         return -1
     if any(term in text for term in ("胡天宝", "中医医生", "北京中医管理局", "北京名老中医", "特聘")):
         return -1
@@ -881,6 +1170,8 @@ def forced_key_effect_score(unit, index, total, boost):
     if score <= 0:
         text = clean_for_len(unit.get("text", ""))
         if unit.get("source") != "body" or not unit.get("visible") or not text:
+            return -1
+        if incomplete_key_effect_text(text):
             return -1
         if any(marker in text for marker in ("留下", "后台来找我", "点击头像")):
             return -1
@@ -1071,8 +1362,8 @@ def source_play_end(source, start, end):
     return min(end, start + source_duration)
 
 
-def make_pip_event(source, start, end, video_duration, kind, sentence_index=None):
-    start = max(0.0, start)
+def make_pip_event(source, start, end, video_duration, kind, sentence_index=None, min_start=0.0):
+    start = max(0.0, min_start, start)
     end = source_play_end(source, start, min(video_duration, end))
     if end <= start:
         return None
@@ -1363,7 +1654,7 @@ def choose_unused_visual_source(candidate, used_material_sources):
     return None, None
 
 
-def build_visual_events(timed_units, video_duration):
+def build_visual_events(timed_units, video_duration, title_end=0.0):
     groups = sentence_groups(timed_units)
     candidates_by_sentence = {}
 
@@ -1445,6 +1736,7 @@ def build_visual_events(timed_units, video_duration):
                 video_duration,
                 candidate["kind"],
                 group["sentence_index"],
+                title_end,
             )
             if event:
                 pip_events.append(event)
@@ -1698,6 +1990,22 @@ def ass_dialogue(layer, start, end, style, text):
     return f"Dialogue: {layer},{ass_time(start)},{ass_time(end)}, {style},,0,0,0,,{text}".replace(", ", ",")
 
 
+def title_core_highlight_ass(text, font_size):
+    text_w = text_width(text, font_size)
+    visible_len = len(display_line(text))
+    visual_ratio = next(ratio for max_len, ratio in TITLE_CORE_BG_VISUAL_WIDTH_RATIOS if visible_len <= max_len)
+    max_width = int((1080 - TITLE_CORE_BG_MARGIN_X * 2) * TITLE_CORE_BG_MAX_WIDTH_RATIO)
+    width = int(min(max_width, max(TITLE_CORE_BG_MIN_WIDTH, text_w * visual_ratio + TITLE_CORE_BG_PAD_X * 2)))
+    height = int(max(88, font_size * TITLE_CORE_BG_HEIGHT_RATIO))
+    left = int((1080 - width) / 2)
+    top = int(TITLE_CORE_Y - height / 2)
+    return f"{{\\an7\\pos({left},{top})\\p1\\bord0\\shad0\\c&H0000E9FF&}}m 0 0 l {width} 0 l {width} {height} l 0 {height}"
+
+
+def title_end_for_units(timed_units):
+    return max((u["end"] for u in timed_units if u["source"] == "title"), default=8.0) + 0.25
+
+
 def write_subtitles(
     item,
     timed_units,
@@ -1709,7 +2017,7 @@ def write_subtitles(
     pip_events=None,
     image_events=None,
 ):
-    title_end = max((u["end"] for u in timed_units if u["source"] == "title"), default=8.0) + 0.25
+    title_end = title_end_for_units(timed_units)
     red, yellow, blue = [display_line(t) for t in title_lines(hook_sentences)]
     red_size = fit_font_size([red], 144, TITLE_MIN_FONT_SIZE)
     yellow_size = fit_font_size([yellow], 144, TITLE_MIN_FONT_SIZE)
@@ -1723,14 +2031,15 @@ ScaledBorderAndShadow: yes
 
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: Caption,Source Han Serif CN,88,&H00FFFFFF,&H000000FF,&H00000000,&H66000000,1,0,0,0,100,100,0,0,1,3,0,5,40,40,40,1
+Style: Caption,Source Han Serif CN,96,&H00FFFFFF,&H000000FF,&H00000000,&H66000000,1,0,0,0,100,100,0,0,1,3,0,5,40,40,40,1
 Style: EffectCaption,Source Han Serif CN,96,&H00FFFFFF,&H000000FF,&H002EDFFF,&HAA000000,1,0,0,0,100,100,0,0,1,7,4,5,30,30,30,1
 Style: EffectCause,Source Han Serif CN,104,&H00FFF7F0,&H000000FF,&H000A20D8,&HAA000000,1,0,0,0,100,100,0,0,1,8,5,5,30,30,30,1
 Style: EffectResult,Source Han Serif CN,104,&H00FFF7F0,&H000000FF,&H000A55FF,&HAA000000,1,0,0,0,100,100,0,0,1,8,5,5,30,30,30,1
 Style: EffectDamage,Source Han Serif CN,108,&H00F8F0F0,&H000000FF,&H00080808,&HAA000000,1,0,0,0,100,100,0,0,1,9,5,5,30,30,30,1
 Style: Disclaimer,Source Han Serif CN,43,&H8AFFFFFF,&H000000FF,&H7A000000,&H00000000,1,0,0,0,100,100,0,0,1,1,0,5,30,30,30,1
+Style: TitleHighlight,Source Han Serif CN,144,&H0000E9FF,&H000000FF,&H0000E9FF,&H00000000,1,0,0,0,100,100,0,0,1,0,0,5,20,20,20,1
 Style: TitleRed,Source Han Serif CN,144,&H002A28D8,&H000000FF,&H00FFFFFF,&H00000000,1,0,0,0,100,100,0,0,1,10,3,5,20,20,20,1
-Style: TitleYellow,Source Han Serif CN,144,&H00A8F4FF,&H000000FF,&H00000000,&H00000000,1,0,0,0,100,100,0,0,1,6,3,5,20,20,20,1
+Style: TitleYellow,Source Han Serif CN,144,&H002A28D8,&H000000FF,&H00FFFFFF,&H00000000,1,0,0,0,100,100,0,0,1,8,3,5,20,20,20,1
 Style: TitleBlue,Source Han Serif CN,132,&H00885022,&H000000FF,&H00FFFFFF,&H00000000,1,0,0,0,100,100,0,0,1,10,3,5,20,20,20,1
 
 [Events]
@@ -1738,9 +2047,11 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 """
     lines = [header.rstrip()]
     lines.append(ass_dialogue(1, 0, duration, "Disclaimer", f"{{\\pos(540,{DISCLAIMER_POS_Y})}}{ass_escape(display_text(DISCLAIMER))}"))
-    lines.append(ass_dialogue(4, 0, title_end, "TitleRed", f"{{\\pos(540,1035)\\fs{red_size}}}{ass_escape(red)}"))
-    lines.append(ass_dialogue(4, 0, title_end, "TitleYellow", f"{{\\pos(540,1225)\\fs{yellow_size}}}{ass_escape(yellow)}"))
-    lines.append(ass_dialogue(4, 0, title_end, "TitleBlue", f"{{\\pos(540,1415)\\fs{blue_size}}}{ass_escape(blue)}"))
+    if yellow:
+        lines.append(ass_dialogue(3, 0, title_end, "TitleHighlight", title_core_highlight_ass(yellow, yellow_size)))
+    lines.append(ass_dialogue(4, 0, title_end, "TitleRed", f"{{\\pos(540,{TITLE_TOP_Y})\\fs{red_size}}}{ass_escape(red)}"))
+    lines.append(ass_dialogue(4, 0, title_end, "TitleYellow", f"{{\\pos(540,{TITLE_CORE_Y})\\fs{yellow_size}}}{ass_escape(yellow)}"))
+    lines.append(ass_dialogue(4, 0, title_end, "TitleBlue", f"{{\\pos(540,{TITLE_BOTTOM_Y})\\fs{blue_size}}}{ass_escape(blue)}"))
 
     srt_blocks = []
     srt_i = 1
@@ -2022,13 +2333,14 @@ def add_bgm(input_path, output_path, bgm_start, bgm_path, keyword_sfx_path=None,
     remaining = max(0.1, total - bgm_start)
     fade_out_start = max(0.0, remaining - BGM_FADE_OUT)
     filter_parts = [
+        f"[0:a]volume={MAIN_AUDIO_VOLUME}[maina]",
         f"[1:a]atrim=0:{remaining + 0.25:.3f},asetpts=PTS-STARTPTS,"
         f"volume={BGM_VOLUME},"
         f"afade=t=in:st=0:d={BGM_FADE_IN},"
         f"afade=t=out:st={fade_out_start:.3f}:d={BGM_FADE_OUT},"
         f"adelay={bgm_ms}:all=1[bgm]"
     ]
-    mix_inputs = ["[0:a]", "[bgm]"]
+    mix_inputs = ["[maina]", "[bgm]"]
     cmd = [
         "ffmpeg", "-y",
         "-i", str(input_path),
@@ -2058,7 +2370,8 @@ def add_bgm(input_path, output_path, bgm_start, bgm_path, keyword_sfx_path=None,
                     filter_parts.append(f"[sfxsrc{i}]adelay={delay_ms}:all=1[sfx{i}]")
                     mix_inputs.append(f"[sfx{i}]")
     filter_parts.append(
-        f"{''.join(mix_inputs)}amix=inputs={len(mix_inputs)}:duration=first:dropout_transition=0,"
+        f"{''.join(mix_inputs)}amix=inputs={len(mix_inputs)}:duration=first:dropout_transition=0:normalize=0,"
+        f"alimiter=limit=0.98,"
         f"aresample=48000[aout]"
     )
     filter_complex = ";".join(filter_parts)
@@ -2236,7 +2549,12 @@ def process_item(index, item, task_id, force=False):
     hook, units = build_spoken_units(item["text"])
     timed_units = assign_timings(units, transcript)
     video_duration = duration(raw_video)
-    pip_events, image_events, blocked_sentence_indexes, forced_effect_unit_indexes = build_visual_events(timed_units, video_duration)
+    title_end = title_end_for_units(timed_units)
+    pip_events, image_events, blocked_sentence_indexes, forced_effect_unit_indexes = build_visual_events(
+        timed_units,
+        video_duration,
+        title_end,
+    )
     timed_units = mark_key_effect_units(timed_units, blocked_sentence_indexes, forced_effect_unit_indexes)
     title_end = write_subtitles(
         item,
@@ -2271,6 +2589,7 @@ def main():
     parser.add_argument("--timeout-minutes", type=int, default=45)
     parser.add_argument("--force-render", action="store_true")
     parser.add_argument("--only", action="append", help="Process only matching slug(s). Can be repeated.")
+    parser.add_argument("--audit-captions", action="store_true", help="Print and validate caption line breaks without rendering.")
     args = parser.parse_args()
 
     batch_name = args.batch_name
@@ -2279,6 +2598,11 @@ def main():
     OUTPUT_DIR = ROOT / "outputs" / batch_name
     STATE_PATH = ROOT / "work" / f"{batch_name}_state.json"
     batch_started_at = time.time()
+
+    if args.audit_captions:
+        create_font_asset()
+        ok = audit_caption_breaks(COPIES, only=args.only)
+        raise SystemExit(0 if ok else 2)
 
     random.seed()
     load_env()
